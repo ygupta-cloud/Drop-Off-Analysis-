@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The First-Semester Cliff — Learner Drop-off Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C1626;        /* deep navy base */
+    --ink-2:#12203A;      /* panel navy */
+    --ink-3:#1B2E4B;      /* raised */
+    --paper:#EAF0F7;      /* cool light text */
+    --muted:#8CA0BC;      /* slate secondary */
+    --loss:#E8A33D;       /* amber — students lost */
+    --loss-soft:#E8A33D22;
+    --keep:#37C99A;       /* teal — retained / improving */
+    --keep-soft:#37C99A22;
+    --line:#25405f;       /* hairline */
+    --radius:18px;
+    --maxw:1120px;
+    --f-display:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --f-body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--f-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .num{font-variant-numeric:tabular-nums;font-family:var(--f-display)}
+
+  /* ---------- eyebrow / section chrome ---------- */
+  .eyebrow{
+    font-family:var(--f-display);
+    font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--muted);font-weight:600;display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--loss);display:inline-block}
+  .eyebrow.keep::before{background:var(--keep)}
+  h2.section-title{
+    font-family:var(--f-display);font-weight:600;
+    font-size:clamp(1.9rem,4vw,3rem);line-height:1.08;letter-spacing:-.02em;
+    margin:.5rem 0 .9rem;
+  }
+  .lede{font-size:clamp(1.02rem,1.6vw,1.22rem);color:#C4D2E6;max-width:60ch}
+  .lede b{color:var(--paper);font-weight:600}
+  .hl-loss{color:var(--loss)}
+  .hl-keep{color:var(--keep)}
+
+  section{padding:clamp(64px,9vh,120px) 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:none}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    position:relative;padding-top:40px;padding-bottom:40px;
+    background:
+      radial-gradient(1200px 600px at 78% -8%, #17304f 0, transparent 60%),
+      radial-gradient(900px 500px at 12% 108%, #12203A 0, transparent 55%);
+    border-top:none;
+  }
+  .hero-tag{font-family:var(--f-display);font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .hero h1{
+    font-family:var(--f-display);font-weight:700;letter-spacing:-.03em;
+    font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:1.02;margin:.35em 0 .3em;
+  }
+  .hero h1 .brk{color:var(--loss)}
+  .hero-sub{font-size:clamp(1.05rem,1.9vw,1.4rem);color:#BDCDE4;max-width:54ch}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
+  .hstat{background:linear-gradient(180deg,var(--ink-2),#0f1c31);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px}
+  .hstat .big{font-family:var(--f-display);font-weight:700;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;letter-spacing:-.02em}
+  .hstat .lbl{color:var(--muted);font-size:.9rem;margin-top:10px}
+  .hstat.loss .big{color:var(--loss)}
+  .hstat.keep .big{color:var(--keep)}
+  .scrollcue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);color:var(--muted);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--f-display)}
+  .scrollcue span{width:1px;height:34px;background:linear-gradient(var(--muted),transparent);animation:cue 1.8s ease-in-out infinite}
+  @keyframes cue{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+  /* ---------- generic grid ---------- */
+  .split{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,72px);align-items:center}
+  .split.rev{grid-template-columns:1.15fr 1fr}
+
+  /* ---------- panel / chart card ---------- */
+  .panel{background:linear-gradient(180deg,#101d33,#0d1829);border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 20px}
+  .panel h3{font-family:var(--f-display);font-weight:600;font-size:1.02rem;margin-bottom:4px}
+  .panel .cap{color:var(--muted);font-size:.84rem;margin-bottom:18px}
+
+  /* ---------- cliff (signature) ---------- */
+  .cliff{display:flex;align-items:flex-end;gap:14px;height:340px;margin-top:8px}
+  .cliff .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .cliff .bar{width:100%;border-radius:10px 10px 3px 3px;position:relative;transition:height 1.1s cubic-bezier(.2,.8,.2,1);height:0}
+  .cliff .col:first-child .bar{background:linear-gradient(180deg,var(--loss),#c47f1e)}
+  .cliff .col:not(:first-child) .bar{background:linear-gradient(180deg,#42618f,#2c476b)}
+  .cliff .pct{font-family:var(--f-display);font-weight:700;font-size:1.5rem;margin-bottom:8px;opacity:0;transform:translateY(8px);transition:all .6s ease .5s}
+  .cliff .col:first-child .pct{color:var(--loss);font-size:2.1rem}
+  .cliff .semlbl{color:var(--muted);font-size:.82rem;margin-top:12px;text-align:center;font-family:var(--f-display)}
+  .cliff.in .bar{height:var(--h)}
+  .cliff.in .pct{opacity:1;transform:none}
+
+  /* ---------- program bars ---------- */
+  .barlist{display:flex;flex-direction:column;gap:13px;margin-top:6px}
+  .brow{display:grid;grid-template-columns:190px 1fr 92px;align-items:center;gap:14px}
+  .brow .pname{font-size:.86rem;color:#CBD8EC;font-weight:500}
+  .brow .ptot{color:var(--muted);font-size:.72rem;font-weight:400}
+  .track{background:#0e1a2d;border-radius:7px;height:26px;overflow:hidden;position:relative}
+  .fill{height:100%;border-radius:7px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#c47f1e,var(--loss))}
+  .brow.pg .fill{background:linear-gradient(90deg,#2a7d63,var(--keep))}
+  .brow .pnum{font-family:var(--f-display);font-weight:600;font-size:.92rem;text-align:right;font-variant-numeric:tabular-nums}
+  .brow .pnum small{display:block;color:var(--muted);font-size:.68rem;font-weight:400;font-family:var(--f-body)}
+
+  /* ---------- UG vs PG duo ---------- */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+  .dcard{border:1px solid var(--line);border-radius:var(--radius);padding:24px;text-align:center;background:#0e1a2d}
+  .dcard .r{font-family:var(--f-display);font-weight:700;font-size:2.8rem;line-height:1}
+  .dcard.ug .r{color:var(--loss)}
+  .dcard.pg .r{color:var(--keep)}
+  .dcard .t{font-weight:600;margin-top:6px}
+  .dcard .s{color:var(--muted);font-size:.82rem;margin-top:4px}
+
+  /* ---------- trend svg ---------- */
+  .trend-svg{width:100%;height:auto;display:block}
+  .trend-svg .grid{stroke:var(--line);stroke-width:1}
+  .trend-svg .axis{fill:var(--muted);font-size:15px;font-family:'Space Grotesk',sans-serif}
+  .trend-svg .area{fill:url(#ga);opacity:0;transition:opacity 1.2s ease}
+  .trend-svg .lp{fill:none;stroke:var(--keep);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 1.8s ease}
+  .trend-svg .dot{fill:var(--ink);stroke:var(--keep);stroke-width:3;opacity:0;transition:opacity .5s ease}
+  .trend-svg .dv{fill:var(--paper);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;opacity:0;transition:opacity .6s ease}
+  .trend-svg.in .area{opacity:1}
+  .trend-svg.in .lp{stroke-dashoffset:0}
+  .trend-svg.in .dot,.trend-svg.in .dv{opacity:1}
+
+  /* ---------- callout / insight chip ---------- */
+  .insight{display:inline-flex;align-items:center;gap:10px;background:var(--loss-soft);border:1px solid #e8a33d55;color:var(--loss);
+    padding:8px 16px;border-radius:100px;font-family:var(--f-display);font-weight:600;font-size:.9rem;margin-bottom:22px}
+  .insight.keep{background:var(--keep-soft);border-color:#37c99a55;color:var(--keep)}
+
+  /* ---------- recommendations ---------- */
+  .recs{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:8px}
+  .rec{background:linear-gradient(180deg,#101d33,#0d1829);border:1px solid var(--line);border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+  .rec::before{content:attr(data-n);position:absolute;top:-10px;right:14px;font-family:var(--f-display);font-weight:700;font-size:5rem;color:#ffffff08;line-height:1}
+  .rec .rt{font-family:var(--f-display);font-weight:600;font-size:1.16rem;margin-bottom:8px}
+  .rec .rd{color:#B7C6DC;font-size:.95rem}
+  .rec .rtag{display:inline-block;margin-top:14px;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--loss);font-family:var(--f-display);font-weight:600}
+  .rec.keep .rtag{color:var(--keep)}
+
+  /* ---------- footer ---------- */
+  footer{padding:48px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:860px){
+    .split,.split.rev{grid-template-columns:1fr;gap:34px}
+    .hero-stats{grid-template-columns:1fr;gap:14px}
+    .recs{grid-template-columns:1fr}
+    .duo{grid-template-columns:1fr}
+    .brow{grid-template-columns:120px 1fr 74px;gap:10px}
+    .brow .pname{font-size:.78rem}
+    .cliff{height:260px;gap:8px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    .reveal{opacity:1;transform:none}
+    .cliff .bar{height:var(--h)}.cliff .pct{opacity:1;transform:none}
+    .trend-svg .area{opacity:1}.trend-svg .lp{stroke-dashoffset:0}.trend-svg .dot,.trend-svg .dv{opacity:1}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-tag">Amity University Online · Learner Retention Briefing</div>
+    <h1>One in five learners<br>never make it past<br>the <span class="brk">starting line.</span></h1>
+    <p class="hero-sub">Across 95,401 learners, 19,066 dropped off. But look closer — the loss is shrinking, and it's hiding in one predictable place.</p>
+
+    <div class="hero-stats">
+      <div class="hstat loss reveal">
+        <div class="big num">20%</div>
+        <div class="lbl">Overall drop-off rate<br>≈ 19,066 learners</div>
+      </div>
+      <div class="hstat keep reveal">
+        <div class="big num">37%&thinsp;→&thinsp;17%</div>
+        <div class="lbl">Drop-off has more than halved<br>across enrollment cohorts</div>
+      </div>
+      <div class="hstat loss reveal">
+        <div class="big num">77%</div>
+        <div class="lbl">of all drop-off happens<br>in Semester 1 alone</div>
+      </div>
+    </div>
+  </div>
+  <div class="scrollcue">Scroll<span></span></div>
+</header>
+
+<!-- ============ ACT 1 — THE TREND ============ -->
+<section id="trend">
+  <div class="wrap split rev">
+    <div class="reveal">
+      <div class="eyebrow keep">Act 01 — The momentum</div>
+      <h2 class="section-title">The tide is<br>already turning.</h2>
+      <div class="insight keep">↓ Down 20 points in two years</div>
+      <p class="lede">Read the cohorts in order and a clear story emerges. Learners who joined in <b>Jul 2023</b> dropped at <b class="hl-loss">37%</b>. Two years later, the <b>Jul 2025</b> cohort sits at <b class="hl-keep">17%</b> — <b>less than half</b>.
+      <br><br>Whatever changed between these cohorts is working. The job now is to understand it, protect it, and push it further.</p>
+    </div>
+    <div class="reveal">
+      <div class="panel">
+        <h3>Drop-off rate by enrollment cohort</h3>
+        <div class="cap">Share of each intake that has dropped off · lower is better</div>
+        <svg class="trend-svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Drop-off rate falling from 37 percent to 17 percent">
+          <defs>
+            <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#37C99A" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#37C99A" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- gridlines at 0,10,20,30,40 -->
+          <g>
+            <line class="grid" x1="70" y1="350" x2="960" y2="350"/>
+            <line class="grid" x1="70" y1="278.5" x2="960" y2="278.5" stroke-opacity=".5"/>
+            <line class="grid" x1="70" y1="207" x2="960" y2="207" stroke-opacity=".5"/>
+            <line class="grid" x1="70" y1="135.5" x2="960" y2="135.5" stroke-opacity=".5"/>
+            <line class="grid" x1="70" y1="64" x2="960" y2="64" stroke-opacity=".5"/>
+            <text class="axis" x="54" y="355" text-anchor="end">0</text>
+            <text class="axis" x="54" y="212" text-anchor="end">20%</text>
+            <text class="axis" x="54" y="69" text-anchor="end">40%</text>
+          </g>
+          <path class="area" d="M70,350 L70,63.2 L292.5,63.2 L515,164 L737.5,187.2 L960,218.2 L960,350 Z"/>
+          <polyline class="lp" points="70,63.2 292.5,63.2 515,164 737.5,187.2 960,218.2"/>
+          <!-- dots + value labels -->
+          <g>
+            <circle class="dot" cx="70" cy="63.2" r="6"/><text class="dv" x="70" y="44" text-anchor="middle">37%</text>
+            <circle class="dot" cx="292.5" cy="63.2" r="6"/><text class="dv" x="292.5" y="44" text-anchor="middle">37%</text>
+            <circle class="dot" cx="515" cy="164" r="6"/><text class="dv" x="515" y="145" text-anchor="middle">24%</text>
+            <circle class="dot" cx="737.5" cy="187.2" r="6"/><text class="dv" x="737.5" y="168" text-anchor="middle">21%</text>
+            <circle class="dot" cx="960" cy="218.2" r="7" stroke-width="4"/><text class="dv" x="960" y="199" text-anchor="middle" style="fill:#37C99A">17%</text>
+          </g>
+          <!-- x labels -->
+          <g>
+            <text class="axis" x="70" y="382" text-anchor="middle">Jul 23</text>
+            <text class="axis" x="292.5" y="382" text-anchor="middle">Jan 24</text>
+            <text class="axis" x="515" y="382" text-anchor="middle">Jul 24</text>
+            <text class="axis" x="737.5" y="382" text-anchor="middle">Jan 25</text>
+            <text class="axis" x="960" y="382" text-anchor="middle">Jul 25</text>
+          </g>
+        </svg>
+        <p class="cap" style="margin-top:14px;margin-bottom:2px">Analyst note: the newest cohort is still maturing, but since ~77% of loss occurs in Semester 1, most of its risk window has already passed — the improvement is real, not just timing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 2 — THE CLIFF (signature) ============ -->
+<section id="cliff">
+  <div class="wrap">
+    <div class="reveal" style="max-width:64ch">
+      <div class="eyebrow">Act 02 — The battleground</div>
+      <h2 class="section-title">Retention is won or lost<br>in the first six months.</h2>
+      <p class="lede">Of every learner who drops off, <b class="hl-loss">77% are gone by the end of Semester 1</b>. Add Semester 2 and you've accounted for <b>94%</b> of all loss. By Semester 3, the leak is essentially closed.
+      <br><br>This is the most important number in the deck: it tells us <b>exactly when to act</b>.</p>
+    </div>
+
+    <div class="panel reveal" style="margin-top:38px">
+      <h3>When do learners drop off? — share of all drop-off by semester</h3>
+      <div class="cap">Every learner who leaves, grouped by the semester they left in</div>
+      <div class="cliff" id="cliff-chart">
+        <div class="col"><div class="pct num">77%</div><div class="bar" style="--h:100%"></div><div class="semlbl">Semester 1</div></div>
+        <div class="col"><div class="pct num">17%</div><div class="bar" style="--h:22%"></div><div class="semlbl">Semester 2</div></div>
+        <div class="col"><div class="pct num">5%</div><div class="bar" style="--h:7%"></div><div class="semlbl">Semester 3</div></div>
+        <div class="col"><div class="pct num">2%</div><div class="bar" style="--h:3.5%"></div><div class="semlbl">Semester 4</div></div>
+        <div class="col"><div class="pct num">1%</div><div class="bar" style="--h:2%"></div><div class="semlbl">Semester 5</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 3 — THE CONCENTRATION ============ -->
+<section id="who">
+  <div class="wrap">
+    <div class="reveal" style="max-width:64ch">
+      <div class="eyebrow">Act 03 — The concentration</div>
+      <h2 class="section-title">The loss isn't everywhere.<br>It's in a handful of programs.</h2>
+      <p class="lede">Five programs account for <b class="hl-loss">94% of every learner we lose</b>. And the divide is structural: undergraduate learners drop at more than twice the rate of postgraduates. That concentration is good news — it means intervention can be <b>focused, not boiled-ocean</b>.</p>
+    </div>
+
+    <div class="split rev" style="margin-top:40px;align-items:start">
+      <div class="reveal">
+        <div class="panel">
+          <h3>Undergraduate vs Postgraduate</h3>
+          <div class="cap">Drop-off rate by level</div>
+          <div class="duo">
+            <div class="dcard ug"><div class="r num">28%</div><div class="t">Undergraduate</div><div class="s">14,028 lost of 49,874</div></div>
+            <div class="dcard pg"><div class="r num">11%</div><div class="t">Postgraduate</div><div class="s">5,038 lost of 45,527</div></div>
+          </div>
+          <p class="cap" style="margin-top:18px;margin-bottom:2px">An undergraduate learner is <b style="color:var(--paper)">2.5× more likely</b> to drop off than a postgraduate. The onboarding challenge is fundamentally a UG challenge.</p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="panel">
+          <h3>Where the drop-offs actually come from</h3>
+          <div class="cap">Learners lost per program · bar length = volume · % = that program's own rate</div>
+          <div class="barlist" id="barlist">
+            <!-- rows injected by script -->
+          </div>
+          <p class="cap" style="margin-top:16px;margin-bottom:2px"><span style="color:var(--loss)">▉</span> Undergraduate &nbsp;·&nbsp; <span style="color:var(--keep)">▉</span> Postgraduate</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACT 4 — SO WHAT ============ -->
+<section id="action">
+  <div class="wrap">
+    <div class="reveal" style="max-width:64ch">
+      <div class="eyebrow keep">Act 04 — The play</div>
+      <h2 class="section-title">Four moves that follow<br>directly from the data.</h2>
+      <p class="lede">Every recommendation below points at a number we've already seen. Nothing speculative — just acting on where the loss lives.</p>
+    </div>
+
+    <div class="recs reveal">
+      <div class="rec" data-n="01">
+        <div class="rt">Own the first 90 days</div>
+        <div class="rd">77% of loss happens in Semester 1. Concentrate onboarding, early check-ins, and support intensity into the opening months — the window where nearly all the damage is done.</div>
+        <div class="rtag">Targets the 77% cliff</div>
+      </div>
+      <div class="rec" data-n="02">
+        <div class="rt">Focus on the five that matter</div>
+        <div class="rd">BCA, BBA, MBA, BA and B.Com drive 94% of all drop-off. A focused retention playbook for these five programs reaches almost the entire problem with a fraction of the effort.</div>
+        <div class="rtag">Reaches 94% of loss</div>
+      </div>
+      <div class="rec" data-n="03">
+        <div class="rt">Build a UG-first support model</div>
+        <div class="rd">Undergraduates drop at 2.5× the postgraduate rate. The UG learner profile needs its own onboarding, communication cadence, and early-warning triggers — not the PG template.</div>
+        <div class="rtag">Closes the 28% vs 11% gap</div>
+      </div>
+      <div class="rec keep" data-n="04">
+        <div class="rt">Protect what's working</div>
+        <div class="rd">Drop-off fell from 37% to 17% across cohorts. Identify the changes behind that decline, document them, and scale them deliberately before the momentum is lost to churn.</div>
+        <div class="rtag">Defends the improvement</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Amity University Online — Learner Retention Briefing · Prepared for leadership review</div>
+    <div>Source: internal drop-off dataset (95,401 learners, 13 programs, 5 enrollment cohorts). Figures rounded for presentation.</div>
+  </div>
+</footer>
+
+<script>
+  // ---- program bar data (sorted by volume of drop-offs) ----
+  const progs = [
+    {n:"B.C.A.",         t:19085, d:4797, r:25, pg:false},
+    {n:"B.B.A.",         t:15066, d:4317, r:29, pg:false},
+    {n:"M.B.A.",         t:39288, d:4291, r:11, pg:true },
+    {n:"B.A.",           t:7265,  d:2437, r:34, pg:false},
+    {n:"B.Com.",         t:7070,  d:2097, r:30, pg:false},
+    {n:"M.C.A.",         t:5395,  d:570,  r:11, pg:true },
+    {n:"B.A. (JMC)",     t:1083,  d:319,  r:29, pg:false},
+    {n:"M.Com. (FM)",    t:349,   d:74,   r:21, pg:true },
+    {n:"M.A. (PP&G)",    t:244,   d:60,   r:25, pg:true },
+    {n:"BBA+MBA",        t:207,   d:48,   r:23, pg:false},
+    {n:"M.A. (JMC)",     t:251,   d:43,   r:17, pg:true },
+    {n:"B.Com+MBA",      t:38,    d:7,    r:18, pg:false},
+    {n:"BCA+MCA",        t:60,    d:6,    r:10, pg:false},
+  ];
+  const maxD = Math.max(...progs.map(p=>p.d));
+  const list = document.getElementById('barlist');
+  progs.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'brow' + (p.pg?' pg':'');
+    row.innerHTML = `
+      <div class="pname">${p.n} <span class="ptot">(${p.t.toLocaleString()} enrolled)</span></div>
+      <div class="track"><div class="fill" data-w="${(p.d/maxD*100).toFixed(1)}"></div></div>
+      <div class="pnum">${p.d.toLocaleString()}<small>${p.r}% rate</small></div>`;
+    list.appendChild(row);
+  });
+
+  // ---- scroll reveals + chart triggers ----
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el = e.target;
+      el.classList.add('in');
+      if(el.id==='barlist'){
+        el.querySelectorAll('.fill').forEach((f,i)=>{
+          setTimeout(()=>{ f.style.width = f.dataset.w+'%'; }, 90*i);
+        });
+      }
+      io.unobserve(el);
+    });
+  },{threshold:.25});
+
+  document.querySelectorAll('.reveal,.cliff,.trend-svg,#barlist').forEach(el=>io.observe(el));
+
+  // hero stats reveal on load
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('.hero .reveal').forEach((el,i)=>setTimeout(()=>el.classList.add('in'),200+i*140));
+  });
+</script>
+</body>
+</html>
